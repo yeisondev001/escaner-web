@@ -1,5 +1,6 @@
 import asyncio
 from pathlib import Path
+from urllib.parse import urlsplit
 from typing import Annotated
 
 import typer
@@ -10,7 +11,8 @@ from escaner import reportes
 from escaner.alcance import Alcance, FueraDeAlcance
 from escaner.modelos import Severidad
 from escaner.motor import escanear
-from escaner.revisiones import HOSTS_FIREBASE, TODAS
+from escaner.revisiones import ACTIVAS, HOSTS_FIREBASE, TODAS
+from escaner.revisiones.activas import es_local
 
 app = typer.Typer(add_completion=False, help="Escáner de vulnerabilidades web. Solo para sitios propios o con permiso escrito.")
 consola = Console()
@@ -30,6 +32,7 @@ def cmd_escanear(
     solo: Annotated[list[str], typer.Option(help="Correr solo estas revisiones (ver: escaner revisiones)")] = [],
     fallar_en: Annotated[str | None, typer.Option(help="Salir con error si hay hallazgos de esta severidad o mayor (útil en CI)")] = None,
     firebase: Annotated[bool, typer.Option("--firebase", help="Revisar también las reglas del proyecto de Firebase del sitio (solo lectura)")] = False,
+    activas: Annotated[bool, typer.Option("--activas", help="Agregar revisiones activas (XSS, inyección SQL, redirección abierta). Solo contra laboratorios locales")] = False,
     tengo_permiso: Annotated[bool, typer.Option("--tengo-permiso", help="Confirmo que el sitio es mío o tengo permiso escrito")] = False,
 ):
     """Revisa un sitio y genera un reporte."""
@@ -45,7 +48,16 @@ def cmd_escanear(
             consola.print("[red]Cancelado. Solo se pueden escanear sitios propios o autorizados.[/red]")
             raise typer.Exit(2)
 
-    revisiones = [r for r in TODAS if not solo or r.id in solo]
+    disponibles = [*TODAS, *(ACTIVAS if activas else [])]
+    pedidas_activas = [r.id for r in ACTIVAS if r.id in solo]
+    if pedidas_activas and not activas:
+        consola.print(f"[red]{', '.join(pedidas_activas)} son revisiones activas: agrega --activas.[/red]")
+        raise typer.Exit(2)
+    if activas and not es_local(urlsplit(url).hostname or ""):
+        consola.print("[red]Las revisiones activas solo se prueban contra laboratorios locales (localhost o IP privada, "
+                      "por ejemplo OWASP Juice Shop o DVWA), nunca contra sitios reales.[/red]")
+        raise typer.Exit(2)
+    revisiones = [r for r in disponibles if not solo or r.id in solo]
     if not revisiones:
         consola.print(f"[red]Ninguna revisión coincide con {solo}.[/red]")
         raise typer.Exit(2)
@@ -84,7 +96,7 @@ def cmd_escanear(
 def cmd_revisiones():
     """Lista las revisiones disponibles."""
     t = Table("id", "nombre", "tipo")
-    for r in TODAS:
+    for r in [*TODAS, *ACTIVAS]:
         t.add_row(r.id, r.nombre, r.tipo)
     consola.print(t)
 

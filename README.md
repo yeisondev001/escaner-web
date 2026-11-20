@@ -93,6 +93,7 @@ Escaneando https://misitio.com con 8 revisiones…
 | `--velocidad N` | Máximo de peticiones por segundo | `5` |
 | `--permitir DOMINIO` | Autorizar otro dominio (repetible; acepta `*.dominio.com`) | — |
 | `--firebase` | Revisar también el proyecto de Firebase del sitio (solo lectura) | desactivado |
+| `--activas` | Agregar las revisiones activas (XSS, inyección SQL, redirección abierta). **Solo contra localhost o IP privada** (OWASP Juice Shop, DVWA); se niegan a correr contra sitios reales | desactivado |
 | `--solo ID` | Correr solo algunas revisiones (repetible) | todas |
 | `--fallar-en NIVEL` | Salir con código 1 si hay hallazgos de ese nivel o mayor | — |
 | `--tengo-permiso` | Omitir la confirmación interactiva | — |
@@ -195,7 +196,8 @@ Las pruebas usan un servidor simulado (`httpx.MockTransport`), así que **no toc
 - [x] Revisión de Firebase (Firestore, Realtime Database, Storage)
 - [x] Rastreador de páginas, formularios y parámetros
 - [ ] Rastreo de aplicaciones de una sola página con navegador real (Playwright)
-- [ ] Revisiones activas: XSS reflejado, inyección SQL por errores, open redirect (probadas contra OWASP Juice Shop y DVWA)
+- [x] Revisiones activas por GET: XSS reflejado, inyección SQL por errores, redirección abierta (`--activas`, solo en laboratorios locales)
+- [ ] Revisiones activas por POST (formularios, APIs JSON), inyección SQL ciega y XSS almacenado
 - [ ] Firebase: bases de datos con nombre, escritura pública y registro abierto
 - [ ] API (FastAPI) con cola de trabajos e historial en PostgreSQL
 - [ ] Panel web (React) para administrar sitios y comparar escaneos
