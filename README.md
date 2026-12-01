@@ -112,7 +112,7 @@ Además de la consola, el proyecto trae una web privada para analizar sitios des
 - Acceso con una clave (`ESCANER_CLAVE`); la sesión va en una cookie firmada `HttpOnly`, `Secure` y `SameSite=Strict`.
 - Cada análisis exige confirmar que el sitio es propio o que hay permiso escrito.
 - **Protección contra SSRF**: solo se analizan dominios que resuelven a IPs públicas, en los puertos 80 y 443 (nada de `localhost`, redes privadas ni `169.254.169.254`).
-- Historial en PostgreSQL si existe `DATABASE_URL` (Neon en Vercel); en local usa SQLite.
+- Historial en **Turso** (SQLite en la nube, por su API HTTP) en Vercel; también acepta PostgreSQL con `DATABASE_URL`. En local usa un archivo SQLite.
 - La propia web envía todas las cabeceras de seguridad que el escáner recomienda.
 
 ### En local
@@ -126,14 +126,15 @@ uvicorn escaner.web.app:app --port 8765
 ### En Vercel
 
 1. `vercel link` en la carpeta del proyecto.
-2. Crear una base Neon desde *Storage* en el panel de Vercel y conectarla al proyecto (agrega `DATABASE_URL`).
+2. Crear una base en [Turso](https://turso.tech) y un token, y agregar `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN` a las variables del proyecto (o crearla desde *Storage → Turso* en el panel de Vercel, que las agrega solo).
 3. `vercel env add ESCANER_CLAVE production` con una clave larga.
-4. `vercel deploy --prod`.
+4. `vercel deploy --prod` (o subir a `main` si el proyecto está conectado a GitHub).
 
 | Variable | Para qué | Por defecto |
 |---|---|---|
 | `ESCANER_CLAVE` | Clave de acceso (mínimo 12 caracteres) | obligatoria |
-| `DATABASE_URL` | PostgreSQL para el historial | SQLite local |
+| `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` | Base Turso para el historial | SQLite local |
+| `DATABASE_URL` | Alternativa: PostgreSQL para el historial | — |
 | `ESCANER_MAX_PAGINAS` | Páginas por análisis | `15` |
 | `ESCANER_LIMITE_SEGUNDOS` | Tiempo máximo por análisis | `240` |
 
