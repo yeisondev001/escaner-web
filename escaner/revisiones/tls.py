@@ -34,7 +34,7 @@ class TLS(Revision):
         if not sitio.es_https:
             return h
 
-        cliente.alcance.verificar(f"https://{sitio.host}/")
+        await cliente.verificar_destino(f"https://{sitio.host}/")  # la conexión TLS va por fuera del cliente HTTP
         try:
             info = await asyncio.to_thread(_certificado, sitio.host, 443)
         except ssl.SSLCertVerificationError as e:

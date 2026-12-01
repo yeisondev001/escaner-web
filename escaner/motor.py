@@ -21,12 +21,13 @@ async def escanear(
     al_terminar_revision: Callable[[Revision, int], None] | None = None,
     al_rastrear: Callable[[int, int], None] | None = None,
     transporte: httpx.AsyncBaseTransport | None = None,
+    solo_ips_publicas: bool = False,
 ) -> Resultado:
     revisiones = TODAS if revisiones is None else revisiones
     resultado = Resultado(objetivo=url, inicio=datetime.now(timezone.utc))
     alcance.verificar(url)
 
-    async with Cliente(alcance, por_segundo=por_segundo, transporte=transporte) as cliente:
+    async with Cliente(alcance, por_segundo=por_segundo, transporte=transporte, solo_ips_publicas=solo_ips_publicas) as cliente:
         try:
             inicio = await cliente.get(url)
         except Exception as e:

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escáner web</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilos.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <section id="vista-entrar" class="carta entrar" hidden>
+    <img src="icono.svg" alt="" width="44" height="44">
+    <h1>Escáner web</h1>
+    <p class="suave">Acceso privado</p>
+    <form id="form-entrar">
+      <label for="clave">Clave</label>
+      <input id="clave" type="password" autocomplete="current-password" required>
+      <button type="submit">Entrar</button>
+      <p id="error-entrar" class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="vista-app" hidden>
+    <header class="barra">
+      <div class="marca"><img src="icono.svg" alt="" width="28" height="28"><span>Escáner web</span></div>
+      <button id="salir" class="secundario" type="button">Salir</button>
+    </header>
+
+    <section class="carta">
+      <h2>Analizar un sitio</h2>
+      <form id="form-analizar">
+        <label for="url">Dirección del sitio</label>
+        <div class="fila">
+          <input id="url" type="text" inputmode="url" placeholder="https://misitio.com" autocomplete="off" spellcheck="false" required>
+          <button id="boton-analizar" type="submit">Analizar</button>
+        </div>
+        <label class="casilla"><input id="permiso" type="checkbox"> El sitio es mío o tengo permiso escrito para analizarlo</label>
+        <label class="casilla"><input id="firebase" type="checkbox"> Revisar también las reglas de Firebase (solo lectura)</label>
+        <p id="error-analizar" class="error" role="alert"></p>
+      </form>
+      <div id="progreso" class="progreso" hidden>
+        <span class="girando" aria-hidden="true"></span>
+        <span>Analizando… recorre hasta <b id="max-paginas">15</b> páginas y puede tardar hasta un minuto.</span>
+      </div>
+      <div id="ultimo" class="ultimo" hidden></div>
+    </section>
+
+    <section class="carta">
+      <div class="titulo-historial">
+        <h2>Historial</h2>
+        <span id="total" class="suave"></span>
+      </div>
+      <p id="vacio" class="suave" hidden>Todavía no hay análisis.</p>
+      <div class="tabla-envoltura">
+        <table id="tabla" hidden>
+          <thead><tr><th>Fecha</th><th>Sitio</th><th>Hallazgos</th><th>Duración</th><th></th></tr></thead>
+          <tbody id="filas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="aviso">Solo analiza sitios propios o con permiso escrito del dueño. Las revisiones son de solo lectura.</p>
+  </section>
+</main>
+</body>
+</html>

@@ -105,6 +105,38 @@ Escaneando https://misitio.com con 8 revisiones…
 - run: escaner escanear https://staging.misitio.com --tengo-permiso --fallar-en alta --json resultado.json
 ```
 
+## Versión web
+
+Además de la consola, el proyecto trae una web privada para analizar sitios desde el navegador y guardar un **historial** de todos los análisis.
+
+- Acceso con una clave (`ESCANER_CLAVE`); la sesión va en una cookie firmada `HttpOnly`, `Secure` y `SameSite=Strict`.
+- Cada análisis exige confirmar que el sitio es propio o que hay permiso escrito.
+- **Protección contra SSRF**: solo se analizan dominios que resuelven a IPs públicas, en los puertos 80 y 443 (nada de `localhost`, redes privadas ni `169.254.169.254`).
+- Historial en PostgreSQL si existe `DATABASE_URL` (Neon en Vercel); en local usa SQLite.
+- La propia web envía todas las cabeceras de seguridad que el escáner recomienda.
+
+### En local
+
+```bash
+pip install -e ".[web]"
+set ESCANER_CLAVE=una-clave-de-al-menos-12      # Linux/macOS: export ESCANER_CLAVE=...
+uvicorn escaner.web.app:app --port 8765
+```
+
+### En Vercel
+
+1. `vercel link` en la carpeta del proyecto.
+2. Crear una base Neon desde *Storage* en el panel de Vercel y conectarla al proyecto (agrega `DATABASE_URL`).
+3. `vercel env add ESCANER_CLAVE production` con una clave larga.
+4. `vercel deploy --prod`.
+
+| Variable | Para qué | Por defecto |
+|---|---|---|
+| `ESCANER_CLAVE` | Clave de acceso (mínimo 12 caracteres) | obligatoria |
+| `DATABASE_URL` | PostgreSQL para el historial | SQLite local |
+| `ESCANER_MAX_PAGINAS` | Páginas por análisis | `15` |
+| `ESCANER_LIMITE_SEGUNDOS` | Tiempo máximo por análisis | `240` |
+
 ## Revisiones incluidas
 
 | ID | Qué revisa | Niveles posibles |
@@ -197,8 +229,8 @@ Las pruebas usan un servidor simulado (`httpx.MockTransport`), así que **no toc
 - [ ] Rastreo de aplicaciones de una sola página con navegador real (Playwright)
 - [ ] Revisiones activas: XSS reflejado, inyección SQL por errores, open redirect (probadas contra OWASP Juice Shop y DVWA)
 - [ ] Firebase: bases de datos con nombre, escritura pública y registro abierto
-- [ ] API (FastAPI) con cola de trabajos e historial en PostgreSQL
-- [ ] Panel web (React) para administrar sitios y comparar escaneos
+- [x] Web privada con historial (FastAPI + PostgreSQL), lista para Vercel
+- [ ] Cola de trabajos para análisis largos y comparación entre escaneos del mismo sitio
 
 ## Limitaciones conocidas
 
