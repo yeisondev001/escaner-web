@@ -22,9 +22,16 @@ CREATE TABLE IF NOT EXISTS escaneos (
 """
 
 
+class SinBaseDeDatos(RuntimeError):
+    """En Vercel no hay disco donde guardar: hace falta conectar Postgres (Neon)."""
+
+
 class Historial:
     def __init__(self, url_bd: str | None = None):
-        self.url_bd = url_bd if url_bd is not None else os.environ.get("DATABASE_URL", "")
+        if url_bd is None:
+            # La integración de Neon en Vercel crea DATABASE_URL (y también POSTGRES_URL).
+            url_bd = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL") or ""
+        self.url_bd = url_bd
         self.postgres = self.url_bd.startswith(("postgres://", "postgresql://"))
         self._listo = False
 
@@ -33,6 +40,8 @@ class Historial:
             import psycopg  # solo hace falta en el servidor
 
             return psycopg.connect(self.url_bd, autocommit=True)
+        if os.environ.get("VERCEL"):
+            raise SinBaseDeDatos("Falta conectar la base de datos: en Vercel, Storage → Neon → conectar al proyecto, y volver a publicar.")
         ruta = self.url_bd or str(Path(__file__).resolve().parents[2] / "salidas" / "historial.sqlite3")
         Path(ruta).parent.mkdir(parents=True, exist_ok=True)
         con = sqlite3.connect(ruta)

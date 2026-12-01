@@ -20,7 +20,7 @@ from escaner.alcance import Alcance, FueraDeAlcance
 from escaner.cliente import Cliente
 from escaner.motor import escanear
 from escaner.revisiones import HOSTS_FIREBASE
-from escaner.web.db import Historial
+from escaner.web.db import Historial, SinBaseDeDatos
 
 MAX_PAGINAS = int(os.environ.get("ESCANER_MAX_PAGINAS", "15"))
 LIMITE_SEGUNDOS = int(os.environ.get("ESCANER_LIMITE_SEGUNDOS", "240"))
@@ -45,6 +45,11 @@ CSP_REPORTE = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; f
 
 app = FastAPI(title="escaner-web", docs_url=None, redoc_url=None, openapi_url=None)
 historial = Historial()
+
+
+@app.exception_handler(SinBaseDeDatos)
+async def sin_base_de_datos(request: Request, error: SinBaseDeDatos):
+    return JSONResponse({"detail": str(error)}, status_code=503)
 
 
 @app.middleware("http")
