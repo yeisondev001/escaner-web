@@ -80,7 +80,12 @@ async function iniciar() {
     const s = await api("/api/sesion");
     $("max-paginas").textContent = s.max_paginas;
     mostrar("app");
-    await cargarHistorial();
+    try {
+      await cargarHistorial();
+    } catch (e) {
+      $("vacio").hidden = false;
+      $("vacio").textContent = e.message;  // por ejemplo, si falta conectar la base de datos
+    }
   } catch (e) {
     if (e.estado === 401) mostrar("entrar");
     else { mostrar("entrar"); $("error-entrar").textContent = e.message; }

@@ -10,11 +10,14 @@ dependencies = [
     "rich>=13",
     "jinja2>=3.1",
     "pydantic>=2.6",
+    # Versión web (Vercel instala las dependencias desde este archivo).
+    "fastapi>=0.115",
+    "psycopg[binary]>=3.2",
 ]
 
 [project.optional-dependencies]
-web = ["fastapi>=0.115", "uvicorn>=0.30", "psycopg[binary]>=3.2"]
-dev = ["pytest>=8", "pytest-asyncio>=0.23", "fastapi>=0.115", "uvicorn>=0.30"]
+web = ["uvicorn>=0.30"]  # para correr la web en local
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "uvicorn>=0.30"]
 
 [project.scripts]
 escaner = "escaner.cli:app"

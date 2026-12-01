@@ -1,4 +1,4 @@
-# Dependencias de la versión web en Vercel (la consola usa pyproject.toml).
+# Vercel usa pyproject.toml; este archivo queda para quien instale con pip -r.
 fastapi>=0.115
 httpx>=0.27
 selectolax>=1.0
