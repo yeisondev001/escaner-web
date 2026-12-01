@@ -1,4 +1,4 @@
-"""Historial de escaneos en Turso, Postgres o SQLite local (ver la explicación abajo)."""
+"""Historial de escaneos.
 
 - Turso (SQLite en la nube) si hay TURSO_DATABASE_URL y TURSO_AUTH_TOKEN: es lo que usa Vercel.
 - Postgres si hay DATABASE_URL (por ejemplo, Neon).
